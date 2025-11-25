@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест сервиса рассылок</title>
+</head>
+<body>
+    <h1>СЕРВИС РАССЫЛОК РАБОТАЕТ!</h1>
+    <p>Если ты это видишь - шаблоны работают</p>
+
+    <h2>Статистика:</h2>
+    <ul>
+        <li>Всего рассылок: {{ total_mailings }}</li>
+        <li>Активных рассылок: {{ active_mailings }}</li>
+        <li>Уникальных клиентов: {{ unique_clients }}</li>
+    </ul>
+
+    <nav>
+        <a href="/clients/">Клиенты</a> |
+        <a href="/mailing/messages/">Сообщения</a> |
+        <a href="/mailings/">Рассылки</a> |
+        <a href="/users/login/">Вход</a> |
+        <a href="/users/register/">Регистрация</a>
+    </nav>
+</body>
+</html>

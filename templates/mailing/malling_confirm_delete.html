@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Удалить рассылку - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Удаление рассылки</h2>
+
+<p>Вы уверены, что хотите удалить рассылку "#{{ object.id }} - {{ object.message.subject }}"?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" style="background: #e74c3c; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+        Удалить
+    </button>
+    <a href="{% url 'mailing:mailing_list' %}" style="margin-left: 1rem; color: #7f8c8d; text-decoration: none;">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ object.id }} - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Рассылка #{{ object.id }}</h2>
+
+<div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+    <p><strong>Статус:</strong> 
+        <span style="padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem; 
+            {% if object.status == 'created' %}background: #f39c12; color: white;{% endif %}
+            {% if object.status == 'started' %}background: #27ae60; color: white;{% endif %}
+            {% if object.status == 'completed' %}background: #7f8c8d; color: white;{% endif %}">
+            {{ object.get_status_display }}
+        </span>
+    </p>
+    <p><strong>Сообщение:</strong> {{ object.message.subject }}</p>
+    <p><strong>Начало:</strong> {{ object.start_time|date:"d.m.Y H:i" }}</p>
+    <p><strong>Окончание:</strong> {{ object.end_time|date:"d.m.Y H:i" }}</p>
+    <p><strong>Периодичность:</strong> {{ object.get_frequency_display }}</p>
+</div>
+
+<div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+    <h3>Текст сообщения</h3>
+    <p><strong>Тема:</strong> {{ object.message.subject }}</p>
+    <p><strong>Содержание:</strong></p>
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; border-left: 4px solid #3498db;">
+        {{ object.message.body|linebreaks }}
+    </div>
+</div>
+
+<div style="background: white; padding: 1rem; border-radius: 8px;">
+    <h3>Клиенты ({{ object.clients.count }})</h3>
+    <ul>
+        {% for client in object.clients.all %}
+        <li>{{ client.full_name }} ({{ client.email }})</li>
+        {% endfor %}
+    </ul>
+</div>
+
+<a href="{% url 'mailing:mailing_list' %}" style="color: #7f8c8d; text-decoration: none;">← Назад к списку</a>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Отчеты по рассылкам - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Отчеты по рассылкам</h2>
+
+{% if object_list %}
+<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+    <thead>
+        <tr style="background: #2c3e50; color: white;">
+            <th style="padding: 1rem; text-align: left;">Рассылка</th>
+            <th style="padding: 1rem; text-align: left;">Клиент</th>
+            <th style="padding: 1rem; text-align: left;">Время попытки</th>
+            <th style="padding: 1rem; text-align: left;">Статус</th>
+            <th style="padding: 1rem; text-align: left;">Ответ сервера</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for attempt in object_list %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 1rem;">#{{ attempt.mailing.id }} - {{ attempt.mailing.message.subject }}</td>
+            <td style="padding: 1rem;">{{ attempt.client.full_name }}</td>
+            <td style="padding: 1rem;">{{ attempt.attempt_time|date:"d.m.Y H:i" }}</td>
+            <td style="padding: 1rem;">
+                <span style="padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem; 
+                    {% if attempt.status == 'success' %}background: #27ae60; color: white;{% endif %}
+                    {% if attempt.status == 'failed' %}background: #e74c3c; color: white;{% endif %}">
+                    {{ attempt.get_status_display }}
+                </span>
+            </td>
+            <td style="padding: 1rem;">{{ attempt.server_response|default:"-"|truncatewords:5 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Пока нет данных о попытках рассылок.</p>
+{% endif %}
+{% endblock %}

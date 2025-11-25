@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактировать профиль - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Редактировать профиль</h2>
+
+<form method="post" enctype="multipart/form-data" style="max-width: 500px;">
+    {% csrf_token %}
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="id_first_name">Имя:</label>
+        <input type="text" name="first_name" id="id_first_name" value="{{ form.first_name.value|default:'' }}" 
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="id_last_name">Фамилия:</label>
+        <input type="text" name="last_name" id="id_last_name" value="{{ form.last_name.value|default:'' }}" 
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="id_phone">Телефон:</label>
+        <input type="text" name="phone" id="id_phone" value="{{ form.phone.value|default:'' }}" 
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="id_country">Страна:</label>
+        <input type="text" name="country" id="id_country" value="{{ form.country.value|default:'' }}" 
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <label for="id_avatar">Аватар:</label>
+        <input type="file" name="avatar" id="id_avatar" 
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+        {% if form.instance.avatar %}
+        <p>Текущий аватар: <img src="{{ form.instance.avatar.url }}" alt="Аватар" style="max-width: 100px;"></p>
+        {% endif %}
+    </div>
+    
+    <button type="submit" style="background: #2c3e50; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+        Сохранить
+    </button>
+    <a href="{% url 'users:profile' %}" style="margin-left: 1rem; color: #7f8c8d; text-decoration: none;">Отмена</a>
+</form>
+{% endblock %}

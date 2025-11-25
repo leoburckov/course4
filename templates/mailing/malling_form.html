@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Редактировать рассылку{% else %}Создать рассылку{% endif %}{% endblock %}
+
+{% block content %}
+<h2>{% if object %}Редактировать рассылку{% else %}Создать рассылку{% endif %}</h2>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 1rem;">
+        <label for="id_start_time">Время начала:</label>
+        <input type="datetime-local" name="start_time" id="id_start_time"
+               value="{{ form.start_time.value|date:'Y-m-d\TH:i'|default:'' }}" required
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label for="id_end_time">Время окончания:</label>
+        <input type="datetime-local" name="end_time" id="id_end_time"
+               value="{{ form.end_time.value|date:'Y-m-d\TH:i'|default:'' }}" required
+               style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label for="id_frequency">Периодичность:</label>
+        <select name="frequency" id="id_frequency" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="once" {% if form.frequency.value == 'once' %}selected{% endif %}>Один раз</option>
+            <option value="daily" {% if form.frequency.value == 'daily' %}selected{% endif %}>Ежедневно</option>
+            <option value="weekly" {% if form.frequency.value == 'weekly' %}selected{% endif %}>Еженедельно</option>
+            <option value="monthly" {% if form.frequency.value == 'monthly' %}selected{% endif %}>Ежемесячно</option>
+        </select>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label for="id_message">Сообщение:</label>
+        <select name="message" id="id_message" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            {% for message in user.messages.all %}
+            <option value="{{ message.id }}" {% if form.message.value == message.id %}selected{% endif %}>{{ message.subject }}</option>
+            {% empty %}
+            <option value="">Нет доступных сообщений</option>
+            {% endfor %}
+        </select>
+        <small><a href="{% url 'mailing:message_create' %}">Создать новое сообщение</a></small>
+    </div>
+
+    <div style="margin-bottom: 1rem;">
+        <label>Клиенты:</label>
+        <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem;">
+            {% for client in user.clients.all %}
+            <label style="display: block; margin-bottom: 0.5rem;">
+                <input type="checkbox" name="clients" value="{{ client.id }}"
+                       {% if client in form.clients.value %}checked{% endif %}>
+                {{ client.full_name }} ({{ client.email }})
+            </label>
+            {% empty %}
+            <p>Нет доступных клиентов</p>
+            {% endfor %}
+        </div>
+        <small><a href="{% url 'clients:client_create' %}">Добавить нового клиента</a></small>
+    </div>
+
+    <button type="submit" style="background: #2c3e50; color: white; padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer;">
+        {% if object %}Сохранить{% else %}Создать{% endif %}
+    </button>
+    <a href="{% url 'mailing:mailing_list' %}" style="margin-left: 1rem; color: #7f8c8d; text-decoration: none;">Отмена</a>
+</form>
+{% endblock %}

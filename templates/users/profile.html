@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Профиль - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Мой профиль</h2>
+
+<div style="background: white; padding: 1rem; border-radius: 8px; max-width: 500px;">
+    <p><strong>Email:</strong> {{ user_profile.email }}</p>
+    <p><strong>Имя:</strong> {{ user_profile.first_name|default:"Не указано" }}</p>
+    <p><strong>Фамилия:</strong> {{ user_profile.last_name|default:"Не указана" }}</p>
+    <p><strong>Телефон:</strong> {{ user_profile.phone|default:"Не указан" }}</p>
+    <p><strong>Страна:</strong> {{ user_profile.country|default:"Не указана" }}</p>
+    
+    {% if user_profile.avatar %}
+    <p><strong>Аватар:</strong></p>
+    <img src="{{ user_profile.avatar.url }}" alt="Аватар" style="max-width: 200px; border-radius: 8px;">
+    {% endif %}
+</div>
+
+<a href="{% url 'users:profile_edit' %}" style="background: #3498db; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; display: inline-block; margin-top: 1rem;">
+    Редактировать профиль
+</a>
+{% endblock %}

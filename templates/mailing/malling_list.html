@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылки - Сервис рассылок{% endblock %}
+
+{% block content %}
+<h2>Рассылки</h2>
+
+<a href="{% url 'mailing:mailing_create' %}" style="background: #27ae60; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; display: inline-block; margin-bottom: 1rem;">
+    + Создать рассылку
+</a>
+
+{% if object_list %}
+<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">
+    <thead>
+        <tr style="background: #2c3e50; color: white;">
+            <th style="padding: 1rem; text-align: left;">ID</th>
+            <th style="padding: 1rem; text-align: left;">Сообщение</th>
+            <th style="padding: 1rem; text-align: left;">Статус</th>
+            <th style="padding: 1rem; text-align: left;">Начало</th>
+            <th style="padding: 1rem; text-align: left;">Окончание</th>
+            <th style="padding: 1rem; text-align: left;">Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for mailing in object_list %}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 1rem;">#{{ mailing.id }}</td>
+            <td style="padding: 1rem;">{{ mailing.message.subject }}</td>
+            <td style="padding: 1rem;">
+                <span style="padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.8rem; 
+                    {% if mailing.status == 'created' %}background: #f39c12; color: white;{% endif %}
+                    {% if mailing.status == 'started' %}background: #27ae60; color: white;{% endif %}
+                    {% if mailing.status == 'completed' %}background: #7f8c8d; color: white;{% endif %}">
+                    {{ mailing.get_status_display }}
+                </span>
+            </td>
+            <td style="padding: 1rem;">{{ mailing.start_time|date:"d.m.Y H:i" }}</td>
+            <td style="padding: 1rem;">{{ mailing.end_time|date:"d.m.Y H:i" }}</td>
+            <td style="padding: 1rem;">
+                <a href="{% url 'mailing:mailing_detail' mailing.pk %}" style="color: #3498db; text-decoration: none; margin-right: 0.5rem;">👁️</a>
+                <a href="{% url 'mailing:mailing_update' mailing.pk %}" style="color: #3498db; text-decoration: none; margin-right: 0.5rem;">✏️</a>
+                <a href="{% url 'mailing:mailing_delete' mailing.pk %}" style="color: #e74c3c; text-decoration: none;">🗑️</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>У вас пока нет рассылок.</p>
+{% endif %}
+{% endblock %}
