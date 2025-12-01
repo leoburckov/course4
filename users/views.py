@@ -1,60 +1,39 @@
-# users/views.py
-from django.shortcuts import render
-from django.views.generic import CreateView, UpdateView, DetailView
-from django.contrib.auth.views import LoginView, LogoutView
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.contrib.auth.forms import UserCreationForm
 from .models import User
-from .forms import UserRegisterForm, UserUpdateForm
 
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, 'Регистрация прошла успешно!')
+            return redirect('home')
+    else:
+        form = UserCreationForm()
+    return render(request, 'users/register.html', {'form': form})
 
-class UserRegisterView(CreateView):
-    model = User
-    form_class = UserRegisterForm
-    template_name = 'users/register.html'
-    success_url = reverse_lazy('users:login')
+def user_login(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect('home')
+        else:
+            messages.error(request, 'Неверное имя пользователя или пароль')
+    return render(request, 'users/login.html')
 
-    def form_valid(self, form):
-        messages.success(self.request, 'Регистрация прошла успешно! Теперь вы можете войти.')
-        return super().form_valid(form)
+@login_required
+def user_logout(request):
+    logout(request)
+    return redirect('home')
 
-
-class UserLoginView(LoginView):
-    template_name = 'users/login.html'
-    redirect_authenticated_user = True
-
-    def form_valid(self, form):
-        messages.success(self.request, f'Добро пожаловать, {form.get_user().email}!')
-        return super().form_valid(form)
-
-
-class UserLogoutView(LogoutView):
-    next_page = '/'
-
-    def dispatch(self, request, *args, **kwargs):
-        messages.info(request, 'Вы успешно вышли из системы.')
-        return super().dispatch(request, *args, **kwargs)
-
-
-class UserProfileView(LoginRequiredMixin, DetailView):
-    model = User
-    template_name = 'users/profile.html'
-    context_object_name = 'user_profile'
-
-    def get_object(self):
-        return self.request.user
-
-
-class UserUpdateView(LoginRequiredMixin, UpdateView):
-    model = User
-    form_class = UserUpdateForm
-    template_name = 'users/profile_edit.html'
-    success_url = reverse_lazy('users:profile')
-
-    def get_object(self):
-        return self.request.user
-
-    def form_valid(self, form):
-        messages.success(self.request, 'Профиль успешно обновлен!')
-        return super().form_valid(form)
+@login_required
+def profile(request):
+    return render(request, 'users/profile.html', {'user': request.user})
